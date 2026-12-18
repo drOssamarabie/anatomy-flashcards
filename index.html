@@ -1,0 +1,354 @@
+<title>Practical diagrams</title>
+<meta name="claude:search" content="Dark flashcard library for anatomy practical exam revision, grouped by system (musculoskeletal and central nervous system). Pick a diagram, tap the image to reveal each hidden label, then mark it known or missed. Works on phones with no app or account, like Anki image occlusion cards.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: dark single column. Home = big title, then one section per system with a thumbnail grid of diagrams. Study = one diagram as the stage with a thumb-reach action row. */
+:root {
+  --bg: #0f0f17;
+  --surface: #171722;
+  --raise: #1f1f2e;
+  --fg: #eceaf6;
+  --muted: #a3a2bb;
+  --line: #2b2b3e;
+  --accent: #f48fb5;
+  --accent-fg: #1a0c13;
+  --hi: #ffe38f;
+  --good: #62d89d;
+  --bad: #ff8f7e;
+  --mask: #ffe08a;
+  --mask-line: #2a2a2a;
+  --active: #ff7a7a;
+  --reveal: #14a35c;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.eyebrow { margin: 0; font-family: var(--font-mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 6px 0 8px; font-family: var(--font-head); font-weight: 700; font-size: clamp(38px, 9vw, 64px); line-height: 1.02; letter-spacing: -.02em; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { margin: 0; color: var(--muted); max-width: 52ch; }
+
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* home */
+#sections { display: flex; flex-direction: column; gap: 36px; margin-top: 8px; }
+.group-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.group-head h2 { margin: 0; font-family: var(--font-head); font-weight: 700; font-size: 26px; letter-spacing: -.01em; }
+.code { font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+.group-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 14px; }
+.meta { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tile { display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; overflow: hidden; }
+.tile:hover { border-color: var(--accent); }
+.tile img { display: block; width: 100%; height: 104px; object-fit: cover; object-position: top center; background: #fff; }
+.tile-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 12px; }
+.tile-title { font-weight: 600; }
+.tile .meta { font-size: 12px; }
+
+/* shared */
+.bar { height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; display: flex; }
+.bar i { display: block; height: 100%; }
+.bar .k { background: var(--good); }
+.bar .m { background: var(--bad); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.controls select { flex: 1 1 220px; min-width: 0; height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.chip { height: 44px; padding: 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+.chip:disabled { opacity: .45; cursor: default; }
+.back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: -8px; color: var(--muted); text-decoration: none; font-weight: 500; }
+.back:hover { color: var(--fg); }
+
+/* study */
+.meter { display: flex; flex-direction: column; gap: 6px; }
+.meter-row { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.stage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.stage-head .name { font-weight: 600; }
+.tag { font-family: var(--font-mono); font-size: 12px; padding: 2px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.tag.known { color: var(--good); border-color: var(--good); }
+.tag.missed { color: var(--bad); border-color: var(--bad); }
+.frame-wrap { display: flex; justify-content: center; }
+.frame { position: relative; width: fit-content; max-width: 100%; background: #fff; border-radius: 6px; overflow: hidden; cursor: pointer; line-height: 0; touch-action: manipulation; }
+.frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: 72vh; max-height: 72dvh; }
+.large .frame img { max-height: none; width: 100%; }
+.large .frame { width: 100%; }
+.frame svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.frame svg * { vector-effect: non-scaling-stroke; }
+.m { fill: var(--mask); stroke: var(--mask-line); stroke-width: 1; }
+.m.on { fill: var(--active); stroke-width: 1.5; }
+.m.open { fill: none; stroke: var(--reveal); stroke-width: 3; }
+.empty { padding: 48px 12px; text-align: center; color: var(--muted); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.empty p { margin: 0; max-width: 36ch; }
+
+.actions { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; }
+.actions .main { display: grid; gap: 8px; grid-template-columns: 1fr; }
+.actions .main.two { grid-template-columns: 1fr 1fr; }
+.btn { height: 52px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 16px; }
+.btn.small { height: 40px; padding: 0 18px; display: inline-flex; align-items: center; text-decoration: none; font-size: 15px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn.good { background: var(--good); border-color: var(--good); color: #052414; }
+.btn.bad { border-color: var(--bad); color: var(--bad); }
+.btn.nav { font-size: 20px; padding: 0; }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.foot { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; color: var(--muted); font-size: 14px; }
+.foot .stats { font-family: var(--font-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.linkbtn { background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.keys { display: none; margin: 0; font-size: 13px; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .keys { display: block; } }
+.live { min-height: 1.2em; margin: 0; font-size: 13px; color: var(--muted); }
+#study { max-width: 720px; }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .25s ease; } }
+@media (max-width: 420px) { .stage { padding: 8px; } }
+</style>
+
+<div class="app" id="home">
+  <header>
+    <p class="eyebrow">Anatomy · practical exam revision</p>
+    <h1>Practical <em>flash cards</em></h1>
+    <p class="sub" id="homeSub"></p>
+  </header>
+  <div id="sections"></div>
+</div>
+
+<div class="app" id="study" hidden>
+  <header>
+    <a class="back" href="#">&#8592; All diagrams</a>
+    <p class="eyebrow" id="deckSub"></p>
+    <h1 id="deckTitle" style="font-size:clamp(30px,7vw,44px)"></h1>
+    <p class="sub">Tap the picture to see the hidden label, then mark it known or missed.</p>
+  </header>
+
+  <div class="controls" id="controls">
+    <select id="setSel" aria-label="Choose diagram"></select>
+    <button class="chip" id="shuffle" type="button" aria-pressed="false">Shuffle</button>
+    <button class="chip" id="missedOnly" type="button" aria-pressed="false">Missed only</button>
+    <button class="chip" id="large" type="button" aria-pressed="false">Larger</button>
+  </div>
+
+  <div class="meter">
+    <div class="meter-row"><span id="count"></span><span id="known"></span></div>
+    <div class="bar" aria-hidden="true"><i class="k" id="barK"></i><i class="m" id="barM"></i></div>
+  </div>
+
+  <section class="stage" id="stage">
+    <div class="stage-head"><span class="name" id="cardName"></span><span class="tag" id="cardTag"></span></div>
+    <div id="cardArea">
+      <div class="frame-wrap">
+        <div class="frame" id="frame" role="button" tabindex="0" aria-label="Reveal the hidden label">
+          <img id="img" alt="">
+          <svg id="svg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+      </div>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <p id="emptyMsg"></p>
+      <button class="btn primary" id="emptyBtn" type="button" style="padding:0 20px"></button>
+    </div>
+  </section>
+
+  <div class="actions" id="actions">
+    <button class="btn nav" id="prev" type="button" aria-label="Previous card">&#8592;</button>
+    <div class="main" id="main">
+      <button class="btn primary" id="reveal" type="button">Show label</button>
+      <button class="btn bad" id="miss" type="button" hidden>Missed</button>
+      <button class="btn good" id="got" type="button" hidden>Got it</button>
+    </div>
+    <button class="btn nav" id="next" type="button" aria-label="Next card">&#8594;</button>
+  </div>
+  <p class="live" id="live" aria-live="polite"></p>
+
+  <div class="foot">
+    <span class="stats" id="stats"></span>
+    <button class="linkbtn" id="reset" type="button">Reset progress</button>
+  </div>
+  <p class="keys">Space shows the label. Arrow keys move. K = got it, M = missed.</p>
+</div>
+
+<script>
+const DECKS = {"decks":[{"id":"msk-101-1","sets":[{"id":"d1","label":"Diagram 1","img":"d1.jpg","shapes":[{"c":1,"k":"p","p":".2351,.278 .3569,.2803 .3538,.3055 .232,.3063"},{"c":2,"k":"r","x":0.4618,"y":0.3071,"w":0.1096,"h":0.0141},{"c":3,"k":"r","x":0.7572,"y":0.3574,"w":0.1776,"h":0.022},{"c":4,"k":"r","x":0.2436,"y":0.3959,"w":0.0964,"h":0.0189},{"c":5,"k":"r","x":0.4547,"y":0.4344,"w":0.1117,"h":0.0118},{"c":6,"k":"r","x":0.676,"y":0.436,"w":0.1401,"h":0.0157},{"c":7,"k":"r","x":0.7064,"y":0.4627,"w":0.1624,"h":0.0126},{"c":8,"k":"r","x":0.1289,"y":0.513,"w":0.1046,"h":0.0291},{"c":9,"k":"r","x":0.2639,"y":0.5067,"w":0.069,"h":0.0244},{"c":10,"k":"r","x":0.2659,"y":0.5366,"w":0.1096,"h":0.0157},{"c":11,"k":"r","x":0.4699,"y":0.5295,"w":0.1147,"h":0.0149},{"c":12,"k":"r","x":0.6841,"y":0.557,"w":0.1198,"h":0.0157}]},{"id":"d2","label":"Diagram 2","img":"d2.jpg","shapes":[{"c":1,"k":"r","x":0.1668,"y":0.1338,"w":0.1258,"h":0.0147},{"c":2,"k":"r","x":0.1786,"y":0.1701,"w":0.1194,"h":0.0147},{"c":3,"k":"r","x":0.1539,"y":0.2004,"w":0.1753,"h":0.0164},{"c":4,"k":"r","x":0.1937,"y":0.2289,"w":0.1624,"h":0.0251},{"c":5,"k":"r","x":0.1334,"y":0.2739,"w":0.2409,"h":0.0156},{"c":6,"k":"r","x":0.2162,"y":0.3102,"w":0.1731,"h":0.0147},{"c":7,"k":"r","x":0.1754,"y":0.3431,"w":0.2301,"h":0.0156},{"c":8,"k":"r","x":0.3163,"y":0.4027,"w":0.1484,"h":0.0199},{"c":9,"k":"r","x":0.3313,"y":0.4373,"w":0.1817,"h":0.0182},{"c":10,"k":"r","x":0.5528,"y":0.4904,"w":0.1086,"h":0.0156},{"c":11,"k":"r","x":0.5571,"y":0.5285,"w":0.1,"h":0.0138},{"c":12,"k":"r","x":0.5442,"y":0.5622,"w":0.1592,"h":0.019},{"c":13,"k":"r","x":0.5303,"y":0.6063,"w":0.1398,"h":0.0156},{"c":14,"k":"r","x":0.5109,"y":0.6435,"w":0.1516,"h":0.0138},{"c":15,"k":"r","x":0.4905,"y":0.6738,"w":0.2119,"h":0.0233},{"c":16,"k":"r","x":0.4614,"y":0.7222,"w":0.1527,"h":0.0112},{"c":17,"k":"r","x":0.4281,"y":0.7586,"w":0.1194,"h":0.0147},{"c":18,"k":"r","x":0.3872,"y":0.795,"w":0.1237,"h":0.0147},{"c":19,"k":"r","x":0.3464,"y":0.8305,"w":0.1194,"h":0.0147},{"c":20,"k":"r","x":0.3173,"y":0.8728,"w":0.143,"h":0.0147}]},{"id":"d3","label":"Diagram 3","img":"d3.jpg","shapes":[{"c":1,"k":"r","x":0.5918,"y":0.1726,"w":0.2086,"h":0.0209},{"c":2,"k":"r","x":0.5959,"y":0.2113,"w":0.1896,"h":0.0188},{"c":3,"k":"r","x":0.5918,"y":0.2416,"w":0.1828,"h":0.0157},{"c":4,"k":"r","x":0.5755,"y":0.2919,"w":0.1991,"h":0.0366},{"c":5,"k":"r","x":0.5742,"y":0.4017,"w":0.1395,"h":0.0178},{"c":6,"k":"r","x":0.5796,"y":0.4519,"w":0.1476,"h":0.0178},{"c":7,"k":"r","x":0.5728,"y":0.4928,"w":0.2018,"h":0.0439},{"c":8,"k":"r","x":0.1814,"y":0.6333,"w":0.2004,"h":0.023},{"c":9,"k":"r","x":0.1191,"y":0.6898,"w":0.2235,"h":0.022},{"c":10,"k":"r","x":0.6405,"y":0.6793,"w":0.2451,"h":0.0209},{"c":11,"k":"r","x":0.6622,"y":0.7358,"w":0.1652,"h":0.0199}]},{"id":"d4","label":"Diagram 4","img":"d4.jpg","shapes":[{"c":1,"k":"r","x":0.2951,"y":0.147,"w":0.158,"h":0.0186},{"c":2,"k":"r","x":0.2877,"y":0.1813,"w":0.1729,"h":0.0136},{"c":3,"k":"r","x":0.2951,"y":0.2763,"w":0.1775,"h":0.02},{"c":4,"k":"r","x":0.2775,"y":0.3085,"w":0.1905,"h":0.0157},{"c":5,"k":"r","x":0.2896,"y":0.3371,"w":0.1552,"h":0.0114},{"c":6,"k":"r","x":0.2933,"y":0.3621,"w":0.1273,"h":0.0172},{"c":7,"k":"r","x":0.2728,"y":0.3893,"w":0.2008,"h":0.0157},{"c":8,"k":"r","x":0.2896,"y":0.4193,"w":0.1394,"h":0.0186},{"c":9,"k":"r","x":0.2877,"y":0.4493,"w":0.1719,"h":0.0114},{"c":10,"k":"r","x":0.1855,"y":0.4723,"w":0.263,"h":0.0114},{"c":11,"k":"r","x":0.2041,"y":0.5359,"w":0.2073,"h":0.0172},{"c":12,"k":"r","x":0.5981,"y":0.4916,"w":0.277,"h":0.0129},{"c":13,"k":"r","x":0.6251,"y":0.5216,"w":0.1943,"h":0.0157}]},{"id":"d5","label":"Diagram 5","img":"d5.jpg","shapes":[{"c":2,"k":"r","x":0.6837,"y":0.2784,"w":0.1429,"h":0.0137},{"c":9,"k":"r","x":0.7015,"y":0.3765,"w":0.1939,"h":0.0157},{"c":1,"k":"r","x":0.7117,"y":0.2471,"w":0.1658,"h":0.0157},{"c":3,"k":"r","x":0.1352,"y":0.2412,"w":0.176,"h":0.0216},{"c":8,"k":"r","x":0.6888,"y":0.3255,"w":0.2347,"h":0.0196},{"c":7,"k":"r","x":0.0536,"y":0.4451,"w":0.2143,"h":0.0176},{"c":4,"k":"r","x":0.1607,"y":0.298,"w":0.1429,"h":0.0176},{"c":6,"k":"r","x":0.0842,"y":0.4078,"w":0.1939,"h":0.0157},{"c":10,"k":"r","x":0.7015,"y":0.4235,"w":0.2474,"h":0.0216},{"c":5,"k":"r","x":0.051,"y":0.3549,"w":0.227,"h":0.0294},{"c":11,"k":"r","x":0.0527,"y":0.554,"w":0.207,"h":0.0255},{"c":12,"k":"r","x":0.0322,"y":0.5894,"w":0.2045,"h":0.0196}]},{"id":"d6","label":"Diagram 6","img":"d6.jpg","shapes":[{"c":1,"k":"r","x":0.1414,"y":0.2167,"w":0.1069,"h":0.0348},{"c":2,"k":"r","x":0.1287,"y":0.285,"w":0.166,"h":0.0608},{"c":3,"k":"r","x":0.1033,"y":0.395,"w":0.1884,"h":0.0585},{"c":4,"k":"r","x":0.1196,"y":0.4785,"w":0.1829,"h":0.0265},{"c":5,"k":"r","x":0.4028,"y":0.3908,"w":0.134,"h":0.0655},{"c":6,"k":"r","x":0.3974,"y":0.0956,"w":0.0724,"h":0.0251},{"c":7,"k":"r","x":0.3829,"y":0.1527,"w":0.1105,"h":0.0167},{"c":8,"k":"r","x":0.439,"y":0.1889,"w":0.2137,"h":0.0808},{"c":9,"k":"r","x":0.756,"y":0.1429,"w":0.1123,"h":0.0376},{"c":10,"k":"r","x":0.7723,"y":0.2153,"w":0.1177,"h":0.0334},{"c":11,"k":"r","x":0.7795,"y":0.3184,"w":0.125,"h":0.1031},{"c":12,"k":"r","x":0.7669,"y":0.5078,"w":0.1201,"h":0.0668}]},{"id":"d7a","label":"Diagram 7 (A)","img":"d7.jpg","shapes":[{"c":1,"k":"r","x":0.0906,"y":0.1379,"w":0.2259,"h":0.0262},{"c":2,"k":"r","x":0.0768,"y":0.2226,"w":0.1033,"h":0.0356},{"c":3,"k":"r","x":0.0741,"y":0.3189,"w":0.2025,"h":0.022},{"c":4,"k":"r","x":0.0754,"y":0.366,"w":0.197,"h":0.022},{"c":5,"k":"r","x":0.092,"y":0.4078,"w":0.1846,"h":0.0241}]},{"id":"d7b","label":"Diagram 7 (B)","img":"d7.jpg","shapes":[{"c":1,"k":"r","x":0.0901,"y":0.1293,"w":0.2245,"h":0.0408},{"c":2,"k":"r","x":0.0876,"y":0.2183,"w":0.083,"h":0.0371},{"c":3,"k":"r","x":0.0779,"y":0.3146,"w":0.1977,"h":0.0259},{"c":4,"k":"r","x":0.0779,"y":0.3628,"w":0.2123,"h":0.0259},{"c":5,"k":"r","x":0.073,"y":0.4075,"w":0.2098,"h":0.0258}]},{"id":"d8","label":"Diagram 8","img":"d8.jpg","shapes":[{"c":1,"k":"r","x":0.5871,"y":0.0939,"w":0.1516,"h":0.015},{"c":2,"k":"r","x":0.599,"y":0.1376,"w":0.165,"h":0.0138},{"c":3,"k":"r","x":0.5945,"y":0.1733,"w":0.159,"h":0.0115},{"c":4,"k":"r","x":0.7818,"y":0.1606,"w":0.1204,"h":0.0138},{"c":5,"k":"r","x":0.7833,"y":0.1929,"w":0.1278,"h":0.0115},{"c":6,"k":"r","x":0.813,"y":0.232,"w":0.104,"h":0.0127},{"c":7,"k":"r","x":0.8249,"y":0.2677,"w":0.0877,"h":0.0161},{"c":8,"k":"r","x":0.8457,"y":0.3229,"w":0.0921,"h":0.0219},{"c":9,"k":"r","x":0.2631,"y":0.1664,"w":0.0862,"h":0.015},{"c":10,"k":"r","x":0.0774,"y":0.2251,"w":0.0609,"h":0.0196},{"c":11,"k":"r","x":0.1175,"y":0.5531,"w":0.1323,"h":0.0173}]},{"id":"d9","label":"Diagram 9","img":"d9.jpg","shapes":[{"c":1,"k":"r","x":0.0814,"y":0.146,"w":0.3879,"h":0.0723},{"c":2,"k":"r","x":0.1503,"y":0.2646,"w":0.2399,"h":0.0371},{"c":3,"k":"r","x":0.084,"y":0.4685,"w":0.2067,"h":0.0352},{"c":4,"k":"r","x":0.7986,"y":0.133,"w":0.12,"h":0.0519},{"c":5,"k":"r","x":0.7935,"y":0.2016,"w":0.1251,"h":0.0426},{"c":6,"k":"r","x":0.6965,"y":0.3035,"w":0.2144,"h":0.0519},{"c":7,"k":"r","x":0.671,"y":0.3702,"w":0.222,"h":0.0482},{"c":8,"k":"r","x":0.5893,"y":0.474,"w":0.2807,"h":0.05},{"c":9,"k":"r","x":0.6174,"y":0.5371,"w":0.1787,"h":0.0259},{"c":10,"k":"r","x":0.5715,"y":0.5778,"w":0.3063,"h":0.0408},{"c":11,"k":"r","x":0.4821,"y":0.7261,"w":0.2603,"h":0.0297},{"c":12,"k":"r","x":0.4362,"y":0.7706,"w":0.3292,"h":0.0315}]},{"id":"d10","label":"Diagram 10","img":"d10.jpg","shapes":[{"c":1,"k":"r","x":0.4154,"y":0.0339,"w":0.1001,"h":0.0152},{"c":2,"k":"r","x":0.3403,"y":0.0634,"w":0.0834,"h":0.0133},{"c":3,"k":"r","x":0.793,"y":0.0234,"w":0.2049,"h":0.02},{"c":4,"k":"r","x":0.8025,"y":0.2593,"w":0.1668,"h":0.0171},{"c":5,"k":"r","x":0.1962,"y":0.1699,"w":0.0667,"h":0.0181},{"c":6,"k":"r","x":0.008,"y":0.2536,"w":0.2287,"h":0.0238},{"c":7,"k":"r","x":0.0759,"y":0.3154,"w":0.1977,"h":0.0219},{"c":8,"k":"r","x":0.0902,"y":0.3794,"w":0.1632,"h":0.0238},{"c":9,"k":"r","x":0.5821,"y":0.3765,"w":0.0631,"h":0.0323},{"c":10,"k":"r","x":0.5607,"y":0.4174,"w":0.1167,"h":0.0181},{"c":11,"k":"r","x":0.5881,"y":0.4431,"w":0.0762,"h":0.0143},{"c":12,"k":"r","x":0.12,"y":0.4374,"w":0.1417,"h":0.0295},{"c":13,"k":"r","x":0.1009,"y":0.5204,"w":0.1537,"h":0.02},{"c":14,"k":"r","x":0.1521,"y":0.5575,"w":0.0965,"h":0.0181},{"c":15,"k":"r","x":0.0127,"y":0.5946,"w":0.2442,"h":0.019},{"c":16,"k":"r","x":0.5714,"y":0.5489,"w":0.2906,"h":0.0143},{"c":17,"k":"r","x":0.569,"y":0.6231,"w":0.1048,"h":0.0152},{"c":18,"k":"r","x":0.0997,"y":0.6754,"w":0.162,"h":0.0181},{"c":19,"k":"r","x":0.008,"y":0.7404,"w":0.2895,"h":0.019},{"c":20,"k":"r","x":0.569,"y":0.7652,"w":0.1525,"h":0.0124},{"c":21,"k":"r","x":0.5928,"y":0.7927,"w":0.187,"h":0.0124},{"c":22,"k":"r","x":0.6013,"y":0.8184,"w":0.1667,"h":0.0171},{"c":23,"k":"r","x":0.5869,"y":0.8603,"w":0.2025,"h":0.02},{"c":24,"k":"r","x":0.1402,"y":0.8717,"w":0.1429,"h":0.0171},{"c":25,"k":"r","x":0.1259,"y":0.9012,"w":0.1298,"h":0.0257},{"c":26,"k":"r","x":0.1831,"y":0.9354,"w":0.1203,"h":0.0181},{"c":27,"k":"r","x":0.5428,"y":0.9544,"w":0.1965,"h":0.0124}]},{"id":"d11","label":"Diagram 11","img":"d11.jpg","shapes":[{"c":1,"k":"r","x":0.6787,"y":0.0981,"w":0.0604,"h":0.0241},{"c":2,"k":"r","x":0.6659,"y":0.2666,"w":0.1104,"h":0.0115},{"c":3,"k":"r","x":0.2987,"y":0.2477,"w":0.1116,"h":0.0146},{"c":4,"k":"r","x":0.3394,"y":0.2802,"w":0.0709,"h":0.0167},{"c":5,"k":"r","x":0.279,"y":0.3084,"w":0.1325,"h":0.0262},{"c":6,"k":"r","x":0.6729,"y":0.3157,"w":0.0802,"h":0.022},{"c":7,"k":"r","x":0.2929,"y":0.3513,"w":0.1162,"h":0.0293},{"c":8,"k":"r","x":0.6764,"y":0.3597,"w":0.0837,"h":0.0303},{"c":9,"k":"r","x":0.6775,"y":0.4057,"w":0.0744,"h":0.0251},{"c":10,"k":"r","x":0.6671,"y":0.458,"w":0.1023,"h":0.0314}]},{"id":"d12","label":"Diagram 12","img":"d12.jpg","shapes":[{"c":1,"k":"r","x":0.7415,"y":0.0457,"w":0.2217,"h":0.067},{"c":2,"k":"r","x":0.0258,"y":0.0122,"w":0.2558,"h":0.0251},{"c":3,"k":"r","x":0.7581,"y":0.1367,"w":0.1856,"h":0.0429},{"c":4,"k":"r","x":0.1323,"y":0.1367,"w":0.1363,"h":0.0303},{"c":5,"k":"r","x":0.0479,"y":0.1922,"w":0.2337,"h":0.0178},{"c":6,"k":"r","x":0.0427,"y":0.2571,"w":0.2532,"h":0.0439},{"c":7,"k":"r","x":0.1141,"y":0.3157,"w":0.1869,"h":0.0586},{"c":8,"k":"r","x":0.6854,"y":0.2016,"w":0.1934,"h":0.023},{"c":9,"k":"r","x":0.6879,"y":0.2414,"w":0.2817,"h":0.0366},{"c":10,"k":"r","x":0.6879,"y":0.2926,"w":0.2674,"h":0.0408},{"c":11,"k":"r","x":0.6789,"y":0.3429,"w":0.2609,"h":0.0659},{"c":12,"k":"r","x":0.6967,"y":0.4713,"w":0.2509,"h":0.0539},{"c":13,"k":"r","x":0.0465,"y":0.5943,"w":0.2091,"h":0.0573},{"c":14,"k":"r","x":0.7156,"y":0.6937,"w":0.1694,"h":0.0506},{"c":15,"k":"r","x":0.0298,"y":0.7763,"w":0.2342,"h":0.0876},{"c":16,"k":"r","x":0.7072,"y":0.7645,"w":0.207,"h":0.0691},{"c":17,"k":"r","x":0.7114,"y":0.8437,"w":0.207,"h":0.0185},{"c":18,"k":"r","x":0.7532,"y":0.9061,"w":0.2028,"h":0.0522}]},{"id":"d13","label":"Diagram 13","img":"d13.jpg","shapes":[{"c":1,"k":"r","x":0.6703,"y":0.0997,"w":0.1709,"h":0.0196},{"c":2,"k":"r","x":0.1472,"y":0.1538,"w":0.159,"h":0.0207},{"c":3,"k":"r","x":0.6733,"y":0.1423,"w":0.1382,"h":0.0253},{"c":4,"k":"r","x":0.6807,"y":0.3,"w":0.1501,"h":0.0368},{"c":5,"k":"r","x":0.1621,"y":0.2655,"w":0.1754,"h":0.0299},{"c":6,"k":"r","x":0.657,"y":0.3656,"w":0.1843,"h":0.0414},{"c":7,"k":"r","x":0.22,"y":0.3034,"w":0.1129,"h":0.0115},{"c":8,"k":"r","x":0.1338,"y":0.3437,"w":0.2304,"h":0.0265},{"c":9,"k":"r","x":0.2052,"y":0.399,"w":0.1605,"h":0.0322},{"c":10,"k":"r","x":0.2022,"y":0.468,"w":0.1546,"h":0.046},{"c":11,"k":"r","x":0.6659,"y":0.4818,"w":0.1843,"h":0.0299},{"c":12,"k":"r","x":0.6487,"y":0.6144,"w":0.1837,"h":0.0414}]},{"id":"d14","label":"Diagram 14","img":"d14.jpg","shapes":[{"c":1,"k":"r","x":0.7426,"y":0.2541,"w":0.0906,"h":0.0268},{"c":2,"k":"r","x":0.4673,"y":0.2731,"w":0.0612,"h":0.0164},{"c":3,"k":"r","x":0.0946,"y":0.274,"w":0.1054,"h":0.0156},{"c":4,"k":"r","x":0.7415,"y":0.3094,"w":0.0884,"h":0.0182},{"c":5,"k":"r","x":0.4027,"y":0.3734,"w":0.1325,"h":0.0104},{"c":6,"k":"r","x":0.3982,"y":0.4228,"w":0.1393,"h":0.0156},{"c":7,"k":"r","x":0.3948,"y":0.4772,"w":0.1439,"h":0.013},{"c":8,"k":"r","x":0.7154,"y":0.5603,"w":0.1314,"h":0.013}]},{"id":"d15","label":"Diagram 15","img":"d15.jpg","shapes":[{"c":1,"k":"r","x":0.6014,"y":0.0859,"w":0.129,"h":0.0541},{"c":2,"k":"r","x":0.669,"y":0.2816,"w":0.1996,"h":0.0288},{"c":3,"k":"r","x":0.4949,"y":0.2735,"w":0.1125,"h":0.0414},{"c":4,"k":"r","x":0.5729,"y":0.542,"w":0.1681,"h":0.0138},{"c":5,"k":"r","x":0.735,"y":0.5638,"w":0.144,"h":0.023},{"c":6,"k":"r","x":0.5024,"y":0.5684,"w":0.108,"h":0.0207},{"c":7,"k":"r","x":0.639,"y":0.7112,"w":0.0975,"h":0.0265},{"c":8,"k":"r","x":0.5114,"y":0.7307,"w":0.093,"h":0.0207},{"c":9,"k":"r","x":0.7485,"y":0.7399,"w":0.117,"h":0.0242}]},{"id":"d16","label":"Diagram 16","img":"d16.jpg","shapes":[{"c":1,"k":"r","x":0.3902,"y":0.0978,"w":0.2734,"h":0.0482},{"c":2,"k":"r","x":0.4959,"y":0.5334,"w":0.1036,"h":0.0315}]},{"id":"d17","label":"Diagram 17","img":"d17.jpg","shapes":[{"c":1,"k":"r","x":0.6032,"y":0.1765,"w":0.1185,"h":0.0317},{"c":2,"k":"r","x":0.6509,"y":0.2942,"w":0.1372,"h":0.057},{"c":3,"k":"r","x":0.1713,"y":0.3461,"w":0.0867,"h":0.0506},{"c":4,"k":"r","x":0.1323,"y":0.4094,"w":0.1214,"h":0.0506},{"c":5,"k":"r","x":0.1019,"y":0.4702,"w":0.1575,"h":0.0443},{"c":6,"k":"r","x":0.1178,"y":0.5221,"w":0.1344,"h":0.0557},{"c":7,"k":"r","x":0.6827,"y":0.4955,"w":0.1546,"h":0.0456},{"c":8,"k":"r","x":0.5426,"y":0.7009,"w":0.1069,"h":0.0443},{"c":9,"k":"r","x":0.1308,"y":0.6819,"w":0.104,"h":0.0557},{"c":10,"k":"r","x":0.5195,"y":0.7794,"w":0.0621,"h":0.0279},{"c":11,"k":"r","x":0.1337,"y":0.7807,"w":0.0737,"h":0.0253}]}],"name":"Musculoskeletal system","code":"MSK 101-1"},{"id":"cns-301-1","sets":[{"id":"c1","label":"Diagram 1","img":"c1.jpg","shapes":[{"c":1,"k":"r","x":0.19891,"y":0.0696,"w":0.19258,"h":0.05795},{"c":2,"k":"r","x":0.43,"y":0.05635,"w":0.20863,"h":0.03974},{"c":3,"k":"r","x":0.66965,"y":0.09278,"w":0.17225,"h":0.08444},{"c":4,"k":"r","x":0.73706,"y":0.22689,"w":0.21612,"h":0.08444},{"c":5,"k":"r","x":0.82372,"y":0.42392,"w":0.1102,"h":0.07616},{"c":6,"k":"r","x":0.75845,"y":0.88256,"w":0.1883,"h":0.0447},{"c":7,"k":"r","x":0.45996,"y":0.91568,"w":0.24607,"h":0.03808},{"c":8,"k":"r","x":0.08229,"y":0.80143,"w":0.21077,"h":0.05298},{"c":9,"k":"r","x":0.06303,"y":0.19212,"w":0.20649,"h":0.08279}]},{"id":"c2","label":"Diagram 2","img":"c2.jpg","shapes":[{"c":1,"k":"r","x":0.20445,"y":0.00099,"w":0.1369,"h":0.04458},{"c":2,"k":"r","x":0.42323,"y":0.00264,"w":0.11771,"h":0.03137},{"c":3,"k":"r","x":0.6241,"y":0.0076,"w":0.14202,"h":0.02807},{"c":4,"k":"r","x":0.70215,"y":0.10502,"w":0.09596,"h":0.03137},{"c":5,"k":"r","x":0.79939,"y":0.23382,"w":0.09852,"h":0.03633},{"c":6,"k":"r","x":0.79811,"y":0.38573,"w":0.18168,"h":0.04128},{"c":7,"k":"r","x":0.79683,"y":0.49306,"w":0.11643,"h":0.04293},{"c":8,"k":"r","x":0.79811,"y":0.55086,"w":0.10619,"h":0.03633},{"c":9,"k":"r","x":0.79555,"y":0.6103,"w":0.17912,"h":0.03468},{"c":10,"k":"r","x":0.79939,"y":0.66314,"w":0.19447,"h":0.03963},{"c":11,"k":"r","x":0.79555,"y":0.72259,"w":0.13562,"h":0.03468},{"c":12,"k":"r","x":0.79427,"y":0.77543,"w":0.0998,"h":0.03963},{"c":13,"k":"r","x":0.09186,"y":0.24042,"w":0.10491,"h":0.04293},{"c":14,"k":"r","x":0.05476,"y":0.35931,"w":0.14202,"h":0.03798},{"c":15,"k":"r","x":0.10466,"y":0.51453,"w":0.09468,"h":0.03468},{"c":16,"k":"r","x":0.07779,"y":0.60205,"w":0.11771,"h":0.03963},{"c":17,"k":"r","x":0.08802,"y":0.69617,"w":0.11259,"h":0.03633},{"c":18,"k":"r","x":0.17119,"y":0.76552,"w":0.12027,"h":0.04128},{"c":19,"k":"r","x":0.32856,"y":0.88276,"w":0.14713,"h":0.03963},{"c":20,"k":"r","x":0.25819,"y":0.82827,"w":0.12282,"h":0.04293}]},{"id":"c3","label":"Diagram 3","img":"c3.jpg","shapes":[{"c":1,"k":"r","x":0.51524,"y":0.02757,"w":0.2167,"h":0.06158},{"c":2,"k":"r","x":0.51185,"y":0.11114,"w":0.22686,"h":0.05279},{"c":3,"k":"r","x":0.53217,"y":0.23871,"w":0.39108,"h":0.06378},{"c":4,"k":"r","x":0.54402,"y":0.36188,"w":0.30474,"h":0.05279},{"c":5,"k":"r","x":0.56603,"y":0.53343,"w":0.40971,"h":0.06158},{"c":6,"k":"r","x":0.56941,"y":0.69399,"w":0.1202,"h":0.06378}]},{"id":"c4","label":"Diagram 4","img":"c4.jpg","shapes":[{"c":1,"k":"r","x":0.85196,"y":0.16754,"w":0.11859,"h":0.04763},{"c":2,"k":"r","x":0.83424,"y":0.44185,"w":0.10087,"h":0.03942},{"c":3,"k":"r","x":0.11696,"y":0.14783,"w":0.09269,"h":0.04271},{"c":4,"k":"r","x":0.03926,"y":0.28252,"w":0.16358,"h":0.03614},{"c":5,"k":"r","x":0.1633,"y":0.40572,"w":0.13222,"h":0.04435},{"c":6,"k":"r","x":0.01063,"y":0.55191,"w":0.14722,"h":0.04106},{"c":7,"k":"r","x":0.15921,"y":0.62582,"w":0.11041,"h":0.04763},{"c":8,"k":"r","x":0.21238,"y":0.81143,"w":0.15676,"h":0.03942},{"c":9,"k":"r","x":0.89913,"y":0.72438,"w":0.09133,"h":0.04271}]},{"id":"c5","label":"Diagram 5","img":"c5.jpg","shapes":[{"c":1,"k":"r","x":0.01201,"y":0.01157,"w":0.28424,"h":0.07221},{"c":2,"k":"r","x":0.00779,"y":0.22491,"w":0.2969,"h":0.13621},{"c":3,"k":"r","x":0.06548,"y":0.38738,"w":0.22936,"h":0.06564},{"c":4,"k":"r","x":0.02186,"y":0.77632,"w":0.35038,"h":0.07877},{"c":5,"k":"r","x":0.73949,"y":0.9273,"w":0.21388,"h":0.06564}]},{"id":"c6","label":"Diagram 6","img":"c6.jpg","shapes":[{"c":1,"k":"r","x":0.29332,"y":0.10357,"w":0.07622,"h":0.06259},{"c":2,"k":"r","x":0.38058,"y":0.12861,"w":0.08023,"h":0.06259},{"c":3,"k":"r","x":0.48387,"y":0.06351,"w":0.10831,"h":0.0676},{"c":4,"k":"r","x":0.50594,"y":0.19996,"w":0.15144,"h":0.05758},{"c":5,"k":"r","x":0.51998,"y":0.27256,"w":0.13338,"h":0.0338},{"c":6,"k":"r","x":0.02916,"y":0.20496,"w":0.15846,"h":0.04381},{"c":7,"k":"r","x":0.00108,"y":0.26505,"w":0.16046,"h":0.03505},{"c":8,"k":"r","x":-0.00092,"y":0.36144,"w":0.05516,"h":0.03505},{"c":9,"k":"r","x":0.00108,"y":0.4065,"w":0.05616,"h":0.02504},{"c":10,"k":"r","x":0.00108,"y":0.4403,"w":0.10831,"h":0.03255},{"c":11,"k":"r","x":8e-05,"y":0.48661,"w":0.06619,"h":0.03129},{"c":12,"k":"r","x":0.00108,"y":0.52792,"w":0.13138,"h":0.03004},{"c":13,"k":"r","x":-0.00193,"y":0.57299,"w":0.08725,"h":0.03129},{"c":14,"k":"r","x":-0.00092,"y":0.63307,"w":0.10931,"h":0.04006},{"c":15,"k":"r","x":0.16415,"y":0.71444,"w":0.16849,"h":0.04131},{"c":16,"k":"r","x":0.25742,"y":0.76326,"w":0.07522,"h":0.03255},{"c":17,"k":"r","x":0.22633,"y":0.80206,"w":0.10631,"h":0.03129},{"c":18,"k":"r","x":0.13306,"y":0.84462,"w":0.19857,"h":0.03755},{"c":19,"k":"r","x":0.72898,"y":0.52667,"w":0.19055,"h":0.06634},{"c":20,"k":"r","x":0.72798,"y":0.60178,"w":0.11032,"h":0.03755},{"c":21,"k":"r","x":0.73199,"y":0.64809,"w":0.13238,"h":0.06384},{"c":22,"k":"r","x":0.72898,"y":0.7232,"w":0.12636,"h":0.03505},{"c":23,"k":"r","x":0.73099,"y":0.76451,"w":0.16548,"h":0.03255},{"c":24,"k":"r","x":0.73299,"y":0.80457,"w":0.11132,"h":0.03505}]},{"id":"c7","label":"Diagram 7","img":"c7.jpg","shapes":[{"c":1,"k":"r","x":0.0761,"y":0.01418,"w":0.22676,"h":0.03733},{"c":2,"k":"r","x":0.04587,"y":0.07267,"w":0.18141,"h":0.05973},{"c":3,"k":"r","x":0.07736,"y":0.17969,"w":0.08692,"h":0.04978},{"c":4,"k":"r","x":0.06225,"y":0.26928,"w":0.097,"h":0.04853},{"c":5,"k":"r","x":0.09122,"y":0.34768,"w":0.07937,"h":0.03609},{"c":6,"k":"r","x":0.1013,"y":0.40368,"w":0.10456,"h":0.03609},{"c":7,"k":"r","x":0.12146,"y":0.48954,"w":0.16629,"h":0.0448},{"c":8,"k":"r","x":0.22728,"y":0.58287,"w":0.1033,"h":0.02987},{"c":9,"k":"r","x":0.14287,"y":0.63514,"w":0.14236,"h":0.05475},{"c":10,"k":"r","x":0.07862,"y":0.71104,"w":0.12346,"h":0.03235},{"c":11,"k":"r","x":0.21216,"y":0.84046,"w":0.08818,"h":0.0336},{"c":12,"k":"r","x":0.16681,"y":0.90268,"w":0.17259,"h":0.03609},{"c":13,"k":"r","x":0.25121,"y":0.95992,"w":0.1222,"h":0.03111},{"c":14,"k":"r","x":0.74127,"y":0.83299,"w":0.18393,"h":0.056},{"c":15,"k":"r","x":0.76268,"y":0.70233,"w":0.19023,"h":0.04107},{"c":16,"k":"r","x":0.73623,"y":0.61025,"w":0.15369,"h":0.03484},{"c":17,"k":"r","x":0.74379,"y":0.55674,"w":0.17889,"h":0.03484},{"c":18,"k":"r","x":0.81182,"y":0.50821,"w":0.09196,"h":0.03484},{"c":19,"k":"r","x":0.84709,"y":0.44972,"w":0.07685,"h":0.03733},{"c":20,"k":"r","x":0.82567,"y":0.29044,"w":0.1033,"h":0.04231},{"c":21,"k":"r","x":0.78284,"y":0.16849,"w":0.14361,"h":0.03858},{"c":22,"k":"r","x":0.73119,"y":0.10253,"w":0.18645,"h":0.03982},{"c":23,"k":"r","x":0.64552,"y":0.02538,"w":0.18141,"h":0.03609}]}],"name":"Central nervous system","code":"CNS 301-1"}]}.decks;
+DECKS.forEach(d => {
+  d.cards = [];
+  d.sets.forEach((s, si) => [...s.shapes].sort((a, b) => a.c - b.c).forEach(sh => d.cards.push({ id: d.id + '/' + s.id + '-' + sh.c, s: si, c: sh.c })));
+});
+
+const KEY = 'practical-diagrams-progress-v2';
+let prog = {};
+try { prog = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { prog = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+let deckCur = null, sets = [], cards = [];
+let setSel = 'all', shuffle = false, missedOnly = false, deck = [], pos = 0, revealed = false, resetArmed = false, liveTimer;
+const setSelEl = $('setSel');
+
+const scope = () => cards.filter(c => setSel === 'all' || c.s === +setSel);
+const say = t => { $('live').textContent = t; clearTimeout(liveTimer); liveTimer = setTimeout(() => $('live').textContent = '', 2500); };
+function mix(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const count = (list, v) => list.filter(c => prog[c.id] === v).length;
+
+function renderHome() {
+  const total = DECKS.reduce((n, d) => n + d.cards.length, 0), diagrams = DECKS.reduce((n, d) => n + d.sets.length, 0);
+  $('homeSub').textContent = total + ' cards on ' + diagrams + ' diagrams. Tap a diagram to start. No app and no account. Progress is saved on this device.';
+  $('sections').innerHTML = DECKS.map(d => {
+    const nk = count(d.cards, 1), nm = count(d.cards, 2);
+    const tiles = d.sets.map((s, si) => {
+      const sc = d.cards.filter(c => c.s === si), k = count(sc, 1), m = count(sc, 2);
+      return '<a class="tile" href="#' + d.id + '-' + s.id + '"><img loading="lazy" alt="" src="img/' + d.id + '/' + s.img + '">' +
+        '<span class="tile-body"><span class="tile-title">' + s.label + '</span>' +
+        '<span class="meta">' + sc.length + ' cards' + (k ? ' · ' + k + ' known' : '') + '</span>' +
+        '<span class="bar" aria-hidden="true"><i class="k" style="width:' + pct(k, sc.length) + '%"></i><i class="m" style="width:' + pct(m, sc.length) + '%"></i></span></span></a>';
+    }).join('');
+    return '<section class="group"><div class="group-head"><h2>' + d.name + '</h2><span class="code">' + d.code + '</span></div>' +
+      '<div class="group-bar"><a class="btn primary small" href="#' + d.id + '">Study all ' + d.cards.length + ' cards</a>' +
+      '<span class="meta">' + nk + ' known · ' + nm + ' missed</span></div>' +
+      '<div class="tiles">' + tiles + '</div></section>';
+  }).join('');
+}
+
+function enterDeck(d, s) {
+  deckCur = d; sets = d.sets; cards = d.cards;
+  setSel = s; shuffle = false; missedOnly = false;
+  $('large').setAttribute('aria-pressed', 'false'); $('study').classList.remove('large');
+  $('deckTitle').textContent = d.name; $('deckSub').textContent = d.code;
+  setSelEl.innerHTML = '<option value="all">All diagrams · ' + cards.length + ' cards</option>' +
+    sets.map((x, i) => '<option value="' + i + '">' + x.label + ' · ' + x.shapes.length + ' cards</option>').join('');
+  setSelEl.value = s;
+  build();
+}
+
+function parseHash(h) {
+  for (const d of DECKS) {
+    if (h === d.id) return { d, s: 'all' };
+    if (h.startsWith(d.id + '-')) {
+      const si = d.sets.findIndex(x => x.id === h.slice(d.id.length + 1));
+      if (si >= 0) return { d, s: String(si) };
+    }
+  }
+  return null;
+}
+
+function route() {
+  const hit = parseHash(location.hash.slice(1));
+  $('home').hidden = !!hit; $('study').hidden = !hit;
+  if (hit) enterDeck(hit.d, hit.s); else renderHome();
+  window.scrollTo(0, 0);
+}
+
+function build() {
+  deck = scope().filter(c => !missedOnly || prog[c.id] === 2);
+  if (shuffle) mix(deck);
+  pos = 0; revealed = false; render();
+}
+
+function drawShapes(card) {
+  const set = sets[card.s];
+  const mk = (sh, cls) => sh.k === 'p'
+    ? '<polygon class="' + cls + '" points="' + sh.p + '"/>'
+    : '<rect class="' + cls + '" x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '"/>';
+  let out = '', act = '';
+  set.shapes.forEach(sh => { if (sh.c === card.c) act = mk(sh, revealed ? 'm open' : 'm on'); else out += mk(sh, 'm'); });
+  $('svg').innerHTML = out + act;
+}
+
+function render() {
+  const sc = scope();
+  const nk = count(sc, 1), nm = count(sc, 2);
+  $('known').textContent = nk + ' of ' + sc.length + ' known';
+  $('barK').style.width = pct(nk, sc.length) + '%';
+  $('barM').style.width = pct(nm, sc.length) + '%';
+  $('stats').textContent = 'Known ' + nk + ' · Missed ' + nm + ' · New ' + (sc.length - nk - nm);
+  const mb = $('missedOnly');
+  mb.textContent = 'Missed only' + (nm ? ' (' + nm + ')' : '');
+  mb.disabled = !nm && !missedOnly;
+  $('shuffle').setAttribute('aria-pressed', shuffle);
+  mb.setAttribute('aria-pressed', missedOnly);
+
+  const has = deck.length > 0;
+  $('cardArea').hidden = !has; $('empty').hidden = has;
+  $('actions').hidden = !has;
+  document.querySelector('.stage-head').hidden = !has;
+  if (!has) {
+    $('count').textContent = 'No cards';
+    $('emptyMsg').textContent = missedOnly ? 'No missed cards here. Nice work.' : 'No cards in this selection.';
+    $('emptyBtn').textContent = missedOnly ? 'Study everything' : 'Show all diagrams';
+    return;
+  }
+  const card = deck[pos], set = sets[card.s];
+  $('count').textContent = 'Card ' + (pos + 1) + ' of ' + deck.length;
+  $('cardName').textContent = set.label;
+  const st = prog[card.id], tag = $('cardTag');
+  tag.textContent = st === 1 ? 'Known' : st === 2 ? 'Missed' : 'New';
+  tag.className = 'tag' + (st === 1 ? ' known' : st === 2 ? ' missed' : '');
+  const img = $('img'), src = 'img/' + deckCur.id + '/' + set.img;
+  if (img.getAttribute('src') !== src) img.src = src;
+  img.alt = set.label + ' with labels hidden';
+  drawShapes(card);
+  $('frame').setAttribute('aria-label', revealed ? 'Label shown' : 'Reveal the hidden label');
+  $('reveal').hidden = revealed; $('miss').hidden = !revealed; $('got').hidden = !revealed;
+  $('main').classList.toggle('two', revealed);
+  $('prev').disabled = $('next').disabled = deck.length < 2;
+  const nxt = deck[(pos + 1) % deck.length];
+  if (nxt) new Image().src = 'img/' + deckCur.id + '/' + sets[nxt.s].img;
+}
+
+function go(d) {
+  if (deck.length < 2) return;
+  const np = (pos + d + deck.length) % deck.length;
+  if (d > 0 && np === 0) say('Back at the first card.');
+  pos = np; revealed = false; render();
+}
+function reveal() { if (!deck.length) return; revealed = true; render(); }
+function rate(v) {
+  if (!deck.length) return;
+  prog[deck[pos].id] = v; save();
+  if (missedOnly && v === 1) { deck.splice(pos, 1); if (pos >= deck.length) pos = 0; revealed = false; render(); return; }
+  if (deck.length > 1) { const np = (pos + 1) % deck.length; if (np === 0) say('Back at the first card.'); pos = np; }
+  revealed = false; render();
+}
+
+$('frame').addEventListener('click', () => revealed ? go(1) : reveal());
+$('frame').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); revealed ? go(1) : reveal(); } });
+$('reveal').onclick = reveal;
+$('got').onclick = () => rate(1);
+$('miss').onclick = () => rate(2);
+$('prev').onclick = () => go(-1);
+$('next').onclick = () => go(1);
+$('shuffle').onclick = () => { shuffle = !shuffle; build(); };
+$('missedOnly').onclick = () => { missedOnly = !missedOnly; build(); };
+$('large').onclick = () => { const on = $('large').getAttribute('aria-pressed') !== 'true'; $('large').setAttribute('aria-pressed', on); $('study').classList.toggle('large', on); };
+setSelEl.onchange = () => { setSel = setSelEl.value; build(); };
+$('emptyBtn').onclick = () => { missedOnly = false; setSel = 'all'; setSelEl.value = 'all'; build(); };
+$('reset').onclick = () => {
+  const b = $('reset');
+  if (!resetArmed) { resetArmed = true; b.textContent = 'Tap again to clear this deck'; setTimeout(() => { resetArmed = false; b.textContent = 'Reset progress'; }, 3500); return; }
+  cards.forEach(c => delete prog[c.id]); save(); resetArmed = false; b.textContent = 'Reset progress'; missedOnly = false; build(); say('Progress cleared for this deck.');
+};
+document.addEventListener('keydown', e => {
+  if ($('study').hidden) return;
+  if (e.target.closest && e.target.closest('button,select,a')) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); revealed ? go(1) : reveal(); }
+  else if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'ArrowLeft') go(-1);
+  else if (revealed && (e.key === 'k' || e.key === 'K')) rate(1);
+  else if (revealed && (e.key === 'm' || e.key === 'M')) rate(2);
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
